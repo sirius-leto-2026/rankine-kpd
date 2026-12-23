@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Термический КПД паротурбинной установки: цикл Ренкина</title>
-<meta name="description" content="Расчётная модель цикла Ренкина с регенерацией: 9 вариантов параметров пара, 0–3 отбора, T–s диаграммы, сравнение с блоком К-300-240 и калькулятор Карно.">
+<meta name="description" content="Расчёт цикла Ренкина прямо в браузере: свойства пара по IAPWS-IF97, 0–4 отбора на регенерацию, промперегрев, подбор давлений отборов, T–s диаграмма и сравнение с блоком К-300-240.">
 <link rel="canonical" href="https://sirius-leto-2026.github.io/rankine-kpd/">
 <meta name="theme-color" content="#1f3a5f">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%231f3a5f'/%3E%3Ctext%20x='16'%20y='23'%20font-family='Arial,sans-serif'%20font-size='20'%20font-weight='700'%20fill='%23fff'%20text-anchor='middle'%3E%CE%B7%3C/text%3E%3C/svg%3E">
@@ -12,7 +12,7 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Сириус.Лето · rankine-kpd">
 <meta property="og:title" content="Термический КПД паротурбинной установки: цикл Ренкина">
-<meta property="og:description" content="Расчётная модель цикла Ренкина с регенерацией: 9 вариантов параметров пара, 0–3 отбора, T–s диаграммы, сравнение с блоком К-300-240 и калькулятор Карно.">
+<meta property="og:description" content="Расчёт цикла Ренкина прямо в браузере: свойства пара по IAPWS-IF97, 0–4 отбора на регенерацию, промперегрев, подбор давлений отборов, T–s диаграмма и сравнение с блоком К-300-240.">
 <meta property="og:url" content="https://sirius-leto-2026.github.io/rankine-kpd/">
 <meta property="og:image" content="https://sirius-leto-2026.github.io/rankine-kpd/img/ui_calc.png">
 <meta property="og:image:width" content="1400">
@@ -123,6 +123,25 @@ p:last-child{margin-bottom:0}
 .calc-formula{margin:0;padding:9px 11px;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:.88rem;color:#33465c;white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .calc-error{margin:8px 0 0;font-size:.88rem;font-weight:600;color:#a3261f}
 .calc-warn{margin:14px 0 0;padding:12px 16px;background:#fff8f2;border-left:4px solid var(--orange);border-radius:0 8px 8px 0;font-size:.92rem;color:#3d2a1c}
+
+/* Расчётная модель цикла */
+.model-form{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.model-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+.model-fields label{display:block;font-size:.9rem;color:#33465c;font-weight:600}
+.model-fields input,.model-fields select{width:100%;margin-top:5px;padding:9px 10px;font:inherit;border:1px solid #c6d3e2;border-radius:8px;background:#fff;color:inherit}
+.model-fields input:focus-visible,.model-fields select:focus-visible{outline:3px solid #9cc0e6;outline-offset:1px}
+.model-rh{margin:14px 0 0;font-size:.92rem;font-weight:600;color:#33465c;display:flex;align-items:center;gap:8px}
+.model-rh input{width:18px;height:18px}
+.model-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn-sec{background:#fff;color:var(--acc)}
+.model-out{margin-top:18px}
+.model-eta{padding:16px 18px;background:var(--tint);border:1px solid #c9d8e8;border-radius:10px}
+.model-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:14px 0 0}
+.mc{display:flex;flex-direction:column;gap:2px;padding:10px 13px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.mc-k{font-size:.8rem;color:var(--muted)}
+.mc-v{font-size:1.1rem;font-weight:700;color:#1f3a56;font-variant-numeric:tabular-nums}
+.ts-plot{margin:16px 0 0;padding:10px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.ts-plot svg{display:block;max-width:100%;height:auto}
 .calc-warn strong{color:#7a3a0c}
 @media (max-width:850px){.calc{grid-template-columns:1fr}}
 @media (max-width:520px){.calc-fields{grid-template-columns:1fr}}
@@ -187,6 +206,7 @@ footer p:last-child{margin-bottom:0}
     <li><a href="#about">О проекте</a></li>
     <li><a href="#results">Результаты</a></li>
     <li><a href="#how">Как считается</a></li>
+    <li><a href="#model">Расчёт цикла</a></li>
     <li><a href="#calc">Калькулятор</a></li>
     <li><a href="#shots">Скриншоты</a></li>
     <li><a href="#run">Запуск</a></li>
@@ -280,6 +300,93 @@ footer p:last-child{margin-bottom:0}
         </div>
       </div>
       <p class="hint">Формулы — стандартные соотношения термодинамики. Числа проекта — в таблице выше и на скриншотах.</p>
+    </section>
+
+    <section id="model">
+      <h2>Расчёт цикла прямо в браузере</h2>
+      <p class="sec-intro">Это полная модель проекта: свойства воды и пара по IAPWS-IF97, расширение в турбине с отборами, тепловые балансы подогревателей, промперегрев. Давления отборов подбираются на максимум КПД. Считает сама страница, ничего устанавливать не нужно.</p>
+
+      <form class="model-form" id="model-form" novalidate>
+        <div class="model-fields">
+          <label for="m-p0">Давление свежего пара p<sub>0</sub>, МПа
+            <input id="m-p0" type="number" inputmode="decimal" step="0.1" min="0.1" max="30" value="13">
+          </label>
+          <label for="m-t0">Температура свежего пара t<sub>0</sub>, °C
+            <input id="m-t0" type="number" inputmode="decimal" step="5" min="100" max="700" value="560">
+          </label>
+          <label for="m-pk">Давление в конденсаторе p<sub>к</sub>, МПа
+            <input id="m-pk" type="number" inputmode="decimal" step="0.001" min="0.001" max="0.5" value="0.004">
+          </label>
+          <label for="m-z">Число отборов на регенерацию
+            <select id="m-z">
+              <option value="0">0 — без регенерации</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+          <label for="m-eoi">КПД турбины η<sub>oi</sub>
+            <input id="m-eoi" type="number" inputmode="decimal" step="0.01" min="0.1" max="1" value="0.85">
+          </label>
+          <label for="m-epump">КПД насосов η<sub>н</sub>
+            <input id="m-epump" type="number" inputmode="decimal" step="0.01" min="0.1" max="1" value="0.85">
+          </label>
+        </div>
+
+        <p class="model-rh"><input id="m-rh" type="checkbox"> <label for="m-rh" style="font-weight:600">Промежуточный перегрев пара</label></p>
+        <div class="model-fields" id="m-rh-fields" hidden>
+          <label for="m-prh">Давление промперегрева p<sub>пп</sub>, МПа
+            <input id="m-prh" type="number" inputmode="decimal" step="0.1" min="0.01" max="30" value="3.5">
+          </label>
+          <label for="m-trh">Температура после промперегрева t<sub>пп</sub>, °C
+            <input id="m-trh" type="number" inputmode="decimal" step="5" min="100" max="700" value="540">
+          </label>
+        </div>
+
+        <div class="model-actions">
+          <button class="btn" type="submit" id="model-go">Посчитать цикл</button>
+          <button class="btn btn-sec" type="button" id="model-k300">Пример: блок К-300-240</button>
+        </div>
+        <p class="calc-error" id="model-error" role="alert" hidden></p>
+      </form>
+
+      <div class="model-out" id="model-out" hidden>
+        <div class="model-eta">
+          <p class="calc-label">Термический КПД цикла</p>
+          <p class="calc-value"><span id="model-eta">—</span><span class="calc-pct"> %</span></p>
+          <p class="calc-formula">η = (работа турбины − работа насосов) / подведённая теплота. Рядом показан тот же КПД, посчитанный вторым способом — через отданную теплоту: если числа совпали, расчёт сошёлся.</p>
+        </div>
+        <div class="model-cards" id="model-cards"></div>
+        <p class="calc-warn" id="model-warn" hidden></p>
+
+        <h3>Точки процесса в турбине</h3>
+        <div class="table-card">
+          <table class="results">
+            <caption class="sr-only">Параметры пара в характерных точках цикла</caption>
+            <thead>
+              <tr>
+                <th scope="col">Точка</th>
+                <th scope="col">p, МПа</th>
+                <th scope="col">t, °C</th>
+                <th scope="col">h, кДж/кг</th>
+                <th scope="col">s, кДж/(кг·К)</th>
+                <th scope="col">x</th>
+              </tr>
+            </thead>
+            <tbody id="model-points"></tbody>
+          </table>
+        </div>
+
+        <h3>Отборы пара</h3>
+        <div id="model-ext"></div>
+
+        <h3>T–s диаграмма цикла</h3>
+        <div class="ts-plot" id="ts-plot"></div>
+        <p class="hint">Синяя кривая — линия насыщения (слева вода, справа сухой пар), оранжевая — процесс расширения пара в турбине. Горизонтальные участки лежат в области влажного пара.</p>
+      </div>
+
+      <noscript><p class="hint">Для расчёта нужен JavaScript. Без него посмотрите готовые результаты в таблице выше.</p></noscript>
     </section>
 
     <section id="calc">
@@ -378,9 +485,9 @@ footer p:last-child{margin-bottom:0}
 
     <section id="run">
       <h2>Как запустить интерактивную версию</h2>
-      <p class="sec-intro">На этой странице опубликованы результаты и скриншоты, а сам калькулятор — отдельное приложение на Python, которое работает локально и не требует интернета.</p>
+      <p class="sec-intro">Расчёт цикла целиком работает на этой странице — в разделе <a href="#model">«Расчёт цикла прямо в браузере»</a>. Приложение на Python запускать не обязательно: оно нужно только для того, чего страница не делает — выгрузки книги Excel, пакетного перебора вариантов и сохранения графиков в файлы.</p>
       <div class="card">
-        <p><strong>Важно:</strong> в опубликованном репозитории файлов приложения нет — здесь только витрина. Для локального запуска нужна папка проекта, в которой есть <code>app/server.py</code> и <code>Запустить.bat</code>; если её нет, интерактивную версию запустить не получится — результаты и скриншоты остаются на этой странице.</p>
+        <p><strong>Важно:</strong> в опубликованном репозитории файлов приложения на Python нет — только страница и её расчётный модуль. Для локального запуска нужна папка проекта, в которой есть <code>app/server.py</code> и <code>Запустить.bat</code>.</p>
         <ol class="steps">
           <li>Распакуйте папку проекта с приложением.</li>
           <li>Установите Python 3, если его ещё нет.</li>
@@ -561,5 +668,7 @@ footer p:last-child{margin-bottom:0}
   }
 })();
 </script>
+<script src="rankine.js"></script>
+<script src="model.js"></script>
 </body>
 </html>
